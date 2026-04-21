@@ -18,12 +18,12 @@ jobs:
     env:
       COVERAGE_PROCESS_START: .coveragerc
     # needs: lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12"]
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
@@ -73,11 +73,13 @@ jobs:
   test-integration:
     env:
       COVERAGE_PROCESS_START: .coveragerc
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
 
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
+
         # NOTE: We use 3.11 and not the latest 3.12 as the debugger of 3.12 is buggy
         #       and 3.11 is the current version used at the BSC ES department.
         python-version: ["3.9", "3.11"]
@@ -164,11 +166,12 @@ jobs:
           overwrite: true
 
   test-regression:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
 
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
         # NOTE: We use 3.11 and not the latest 3.12 as the debugger of 3.12 is buggy
         #       and 3.11 is the current version used at the BSC ES department.
         python-version: ["3.9", "3.11"]
@@ -213,10 +216,12 @@ jobs:
           retention-days: 7
 
   test-slurm:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
+
         python-version: ["3.9"]
 
     steps:
@@ -284,11 +289,12 @@ jobs:
   #       without checking or deploying the produced HTML, just to i) verify that
   #       we can build it and ii) collect the coverage of the examples executed.
   test-docs:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
 
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
         python-version: [ "3.9" ]
 
     steps:
@@ -327,11 +333,12 @@ jobs:
           retention-days: 7
 
   test-misc:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
 
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
         python-version: [ "3.10" ]
 
     steps:
@@ -355,8 +362,13 @@ jobs:
 
   coverage:
     needs: [test-unit, test-integration, test-regression, test-slurm, test-docs]
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 2
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
